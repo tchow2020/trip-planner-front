@@ -5,7 +5,7 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/trip/register',
+      path: '/',
       name: 'root',
       component: rootView
     },
