@@ -6,19 +6,26 @@ import { ref } from 'vue';
 const showTravelersInput = ref(false);
 const tripLocation = ref('');
 const tripDate = ref('');
-const errorMessage = ref(''); // Para armazenar mensagens de erro
-const isError = ref(false); // Para controlar o estado de erro
+const errorMessage = ref('');
+const isError = ref(false);
+const isEditing = ref(true); // Novo estado para controlar o modo de edição
 
-// Função para mostrar o campo de e-mail, apenas se local e data estiverem preenchidos
+// Função para continuar e mostrar o campo de e-mail
 const handleContinue = () => {
   if (tripLocation.value && tripDate.value) {
     showTravelersInput.value = true;
-    errorMessage.value = ''; // Limpar mensagem de erro
-    isError.value = false; // Limpar estado de erro
+    isEditing.value = false; // Altera para modo de somente leitura
+    errorMessage.value = '';
+    isError.value = false;
   } else {
     errorMessage.value = 'Por favor, preencha o local e a data antes de continuar.';
-    isError.value = true; // Atualiza estado de erro
+    isError.value = true;
   }
+}
+
+// Função para ativar o modo de edição
+const handleEdit = () => {
+  isEditing.value = true;
 }
 </script>
 
@@ -32,19 +39,20 @@ const handleContinue = () => {
     <!-- Primeira seção: Local e Data -->
     <div class="flex items-center bg-zinc-900 rounded-lg mt-10 w-[720px] p-3">
       <MapPin />
-      <input type="text" v-model="tripLocation" placeholder="Para onde você vai?"
+      <input type="text" v-model="tripLocation" placeholder="Para onde você vai?" :readonly="!isEditing"
         :class="{ 'border border-red-500': isError && !tripLocation }"
         class="bg-transparent border-none outline-none text-white ml-2 flex-1" />
       <div class="flex-1 flex justify-end">
         <div class="flex gap-3 items-center">
           <Calendar />
-          <input type="text" v-model="tripDate" placeholder="Quando?"
+          <input type="text" v-model="tripDate" placeholder="Quando?" :readonly="!isEditing"
             :class="{ 'border border-red-500': isError && !tripDate }"
             class="bg-transparent border-none outline-none text-white w-28" />
         </div>
-        <button @click="handleContinue"
-          class="bg-lime-300 text-black px-6 py-2 rounded-md hover:bg-lime-400 transition">
-          Continuar
+        <button @click="isEditing ? handleContinue() : handleEdit()" :class="isEditing
+          ? 'bg-lime-300 text-black  py-2 rounded-md hover:bg-lime-400 transition w-48'
+          : 'bg-zinc-800 text-white  py-2 rounded-md hover:bg-zinc-700 transition w-48'">
+          {{ isEditing ? 'Continuar' : 'Alterar local/data' }}
         </button>
       </div>
     </div>
@@ -57,7 +65,7 @@ const handleContinue = () => {
       <UserPlus />
       <input type="email" id="traveler-email" placeholder="Quem estará na viagem?"
         class="bg-transparent border-none outline-none text-white ml-2 flex-1" />
-      <button class="bg-lime-300 text-black px-6 py-2 rounded-md hover:bg-lime-400 transition">
+      <button class="bg-lime-300 text-black px-8 py-2 rounded-md hover:bg-lime-400 transition">
         Confirmar viagem
       </button>
     </div>
