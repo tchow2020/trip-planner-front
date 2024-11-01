@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import rootView from '@/views/RootView.vue'
+import Root from '@/views/Root.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -7,7 +7,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'root',
-      component: rootView
+      component: Root
     },
   ]
 })
