@@ -8,7 +8,8 @@
         <div class="flex-1 flex justify-end">
 
             <div class="flex gap-3 items-center">
-                <Calendar />
+                <calendar />
+                <!-- <Calendar v-model="value" :weekday-format="'short'" class="rounded-md border" /> -->
                 <input type="text" v-model="date" :disabled="trip ? true : false" placeholder="Quando?"
                     class="bg-transparent border-none outline-none text-white w-28" />
             </div>
@@ -24,15 +25,19 @@
 </template>
 
 <script setup lang="ts">
-import { MapPin, Calendar } from 'lucide-vue-next';
+import { MapPin, Calendar as calendar } from 'lucide-vue-next';
 import type { TripInputData } from '@/@types/create';
-import { ref } from 'vue';
+import { Calendar } from "@/components/ui/calendar"
+import { type DateValue, getLocalTimeZone, today } from '@internationalized/date'
+import { type Ref, ref } from 'vue';
 import { cn } from '@/lib/cn';
 
 const props = defineProps<{
     trip: TripInputData | null,
     setTrip: (input: TripInputData | null) => void
 }>()
+
+const value = ref(today(getLocalTimeZone())) as Ref<DateValue>
 
 const location = ref('');
 //TODO: force it into Date format
