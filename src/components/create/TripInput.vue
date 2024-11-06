@@ -1,56 +1,85 @@
 <template>
     <div class="flex items-center bg-zinc-900 rounded-lg mt-10 w-[720px] p-3">
-
         <MapPin />
-        <input type="text" v-model="location" :disabled="trip ? true : false" placeholder="Para onde você vai?"
+        <input type="text" v-model="location" :disabled="!!trip" placeholder="Para onde você vai?"
             class="bg-transparent border-none outline-none text-white ml-2 flex-1" />
 
-        <div class="flex-1 flex justify-end">
-
-            <div class="flex gap-3 items-center">
-                <calendar />
-                <!-- <Calendar v-model="value" :weekday-format="'short'" class="rounded-md border" /> -->
-                <input type="text" v-model="date" :disabled="trip ? true : false" placeholder="Quando?"
-                    class="bg-transparent border-none outline-none text-white w-28" />
+        <div class=" flex justify-end">
+            <div class="flex gap-3 items-center relative">
+                <Popover>
+                    <PopoverTrigger as-child>
+                        <button @click="toggleCalendar"
+                            class="bg-transparent border-none outline-none text-white cursor-pointer flex gap-2 items-center mr-6">
+                            <CalendarIcon class="mr-2 h-4 w-4" />
+                            {{ dateRangeText }}
+                        </button>
+                    </PopoverTrigger>
+                    <PopoverContent class="w-auto p-0">
+                        <RangeCalendar v-model="dateRange" initial-focus :number-of-months="2" />
+                    </PopoverContent>
+                </Popover>
             </div>
-            <button @click="handleContinue()" :class="cn('bg-lime-300 text-black py-2 rounded-md transition w-48', {
+
+            <button @click="handleContinue" :class="cn('bg-lime-300 text-black py-2 rounded-md transition w-48', {
                 'bg-zinc-800 text-white': trip
             })">
-                {{ !trip ? 'Continuar' : 'Alterar local/data' }}
+                {{ trip ? 'Alterar local/data' : 'Continuar' }}
             </button>
-
         </div>
-
     </div>
 </template>
 
 <script setup lang="ts">
-import { MapPin, Calendar as calendar } from 'lucide-vue-next';
-import type { TripInputData } from '@/@types/create';
-import { Calendar } from "@/components/ui/calendar"
-import { type DateValue, getLocalTimeZone, today } from '@internationalized/date'
-import { type Ref, ref } from 'vue';
+import { MapPin, Calendar as CalendarIcon } from 'lucide-vue-next';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { RangeCalendar } from '@/components/ui/range-calendar';
+import { computed, ref, type Ref } from 'vue';
+import { CalendarDate, DateFormatter, getLocalTimeZone } from '@internationalized/date';
 import { cn } from '@/lib/cn';
+import type { DateRange } from 'radix-vue';
+import type { TripInputData } from '@/@types/create';
 
 const props = defineProps<{
-    trip: TripInputData | null,
-    setTrip: (input: TripInputData | null) => void
-}>()
+    trip: TripInputData | null;
+    setTrip: (input: TripInputData | null) => void;
+}>();
 
-const value = ref(today(getLocalTimeZone())) as Ref<DateValue>
-
+const showCalendar = ref(false);
 const location = ref('');
-//TODO: force it into Date format
-const date = ref('');
+const dateRange = ref<DateRange>({
+    start: new CalendarDate(2024, 1, 20),
+    end: new CalendarDate(2024, 1, 20).add({ days: 20 }),
+}) as Ref<DateRange>;
+
+const df = new DateFormatter('en-US', {
+    dateStyle: 'medium',
+});
+
+const dateRangeText = computed(() => {
+    return dateRange.value.start
+        ? dateRange.value.end
+            ? `${df.format(dateRange.value.start.toDate(getLocalTimeZone()))} - ${df.format(dateRange.value.end.toDate(getLocalTimeZone()))}`
+            : df.format(dateRange.value.start.toDate(getLocalTimeZone()))
+        : 'Quando?';
+});
+
+const toggleCalendar = () => {
+    if (!props.trip) {
+        showCalendar.value = !showCalendar.value;
+    }
+};
 
 const handleContinue = () => {
-    //TODO: handle validation
     if (props.trip) {
-        return props.setTrip(null)
+        props.setTrip(null);
+    } else {
+        props.setTrip({
+            location: location.value,
+            dateRange: {
+                start: dateRange.value.start ? dateRange.value.start.toDate(getLocalTimeZone()) : null,
+                end: dateRange.value.end ? dateRange.value.end.toDate(getLocalTimeZone()) : null,
+            }
+        });
     }
-    props.setTrip({
-        location: location.value,
-        date: new Date(date.value)
-    })
-}
+};
 </script>
