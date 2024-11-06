@@ -1,6 +1,9 @@
 export type TripInputData = {
     location: string
-    date: Date
+    dateRange?: {
+        start?: Date | null;
+        end?: Date | null;
+    }
 }
 
 export type UserInputData = {
