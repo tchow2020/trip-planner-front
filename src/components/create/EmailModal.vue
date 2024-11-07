@@ -31,8 +31,8 @@
                     class="bg-zinc-950 text-white p-2 rounded-l-none w-full outline-none border-none ml-2" />
 
                 <button @click="addTraveler"
-                    class="bg-lime-300 text-black px-4 rounded-r hover:bg-lime-400 transition flex items-center gap-1">
-                    Convidar +
+                    class="bg-lime-300 text-black px-4 h-8 rounded hover:bg-lime-400 transition flex items-center justify-center -translate-x-3">
+                    Convidar <span class="ml-1">+</span>
                 </button>
             </div>
 
