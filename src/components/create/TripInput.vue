@@ -4,7 +4,7 @@
         <input type="text" v-model="location" :disabled="!!trip" placeholder="Para onde você vai?"
             class="bg-transparent border-none outline-none text-white ml-2 flex-1" />
 
-        <div class=" flex justify-end">
+        <div class="flex justify-end">
             <div class="flex gap-3 items-center relative">
                 <Popover>
                     <PopoverTrigger as-child>
@@ -20,10 +20,11 @@
                 </Popover>
             </div>
 
-            <button @click="handleContinue" :class="cn('bg-lime-300 text-black py-2 rounded-md transition w-48', {
-                'bg-zinc-800 text-white': trip
+            <button @click="handleContinue" :class="cn('bg-lime-300 hover:bg-lime-400 text-black py-2 rounded-md transition w-48 flex items-center justify-center gap-2', {
+                'bg-zinc-800 hover:bg-slate-800 text-white': trip
             })">
-                {{ trip ? 'Alterar local/data' : 'Continuar' }}
+                <Settings2 class="h-4 w-4" /> <!-- Ícone adicionado aqui -->
+                <span>{{ trip ? 'Alterar local/data' : 'Continuar' }}</span>
             </button>
         </div>
     </div>
@@ -62,13 +63,11 @@ const dateRangeText = computed(() => {
             : df.format(dateRange.value.start.toDate(getLocalTimeZone()))
         : 'Quando?';
 });
-
 const toggleCalendar = () => {
     if (!props.trip) {
         showCalendar.value = !showCalendar.value;
     }
 };
-
 const handleContinue = () => {
     if (props.trip) {
         props.setTrip(null);
@@ -78,7 +77,7 @@ const handleContinue = () => {
             dateRange: {
                 start: dateRange.value.start ? dateRange.value.start.toDate(getLocalTimeZone()) : null,
                 end: dateRange.value.end ? dateRange.value.end.toDate(getLocalTimeZone()) : null,
-            }
+            },
         });
     }
 };
