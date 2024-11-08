@@ -6,10 +6,11 @@
 
         <div class="flex justify-end">
             <div class="flex gap-3 items-center relative">
-                <Popover>
+                <Popover v-if="!trip">
                     <PopoverTrigger as-child>
                         <button @click="toggleCalendar"
-                            class="bg-transparent border-none outline-none text-white cursor-pointer flex gap-2 items-center mr-6">
+                            class="bg-transparent border-none outline-none text-white cursor-pointer flex gap-2 items-center mr-6"
+                            :disabled="!!trip">
                             <CalendarIcon class="mr-2 h-4 w-4" />
                             {{ dateRangeText }}
                         </button>
@@ -18,12 +19,17 @@
                         <RangeCalendar v-model="dateRange" initial-focus :number-of-months="2" />
                     </PopoverContent>
                 </Popover>
+
+                <button v-else class="text-white cursor-default flex gap-2 items-center mr-6">
+                    <CalendarIcon class="mr-2 h-4 w-4" />
+                    {{ dateRangeText }}
+                </button>
             </div>
 
             <button @click="handleContinue" :class="cn('bg-lime-300 hover:bg-lime-400 text-black py-2 rounded-md transition w-48 flex items-center justify-center gap-2', {
                 'bg-zinc-800 hover:bg-slate-800 text-white': trip
             })">
-                <Settings2 class="h-4 w-4" /> <!-- Ícone adicionado aqui -->
+                <Settings2 class="h-4 w-4" />
                 <span>{{ trip ? 'Alterar local/data' : 'Continuar' }}</span>
             </button>
         </div>
@@ -31,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { MapPin, Calendar as CalendarIcon } from 'lucide-vue-next';
+import { MapPin, Calendar as CalendarIcon, Settings2 } from 'lucide-vue-next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { RangeCalendar } from '@/components/ui/range-calendar';
 import { computed, ref, type Ref } from 'vue';
