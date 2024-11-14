@@ -1,8 +1,16 @@
 <template>
     <div class="flex items-center bg-zinc-900 rounded-lg mt-10 w-[720px] p-3">
         <MapPin />
-        <input type="text" v-model="location" :disabled="!!trip" placeholder="Para onde você vai?"
+        <input type="text" v-model="location" @input="handleInput" :disabled="!!trip" placeholder="Para onde você vai?"
             class="bg-transparent border-none outline-none text-white ml-2 flex-1" />
+
+        <ul v-if="suggestions.length"
+            class="absolute bg-zinc-300 text-black z-10 mt-1 w-100 max-h-100 overflow-auto shadow-md rounded-md">
+            <li v-for="suggestion in suggestions" :key="suggestion.id" @click="selectLocation(suggestion)"
+                class="px-4 py-2 cursor-pointer hover:bg-gray-100">
+                {{ suggestion.name }}
+            </li>
+        </ul>
 
         <div class="flex justify-end">
             <div class="flex gap-3 items-center relative">
@@ -43,6 +51,7 @@ import { RangeCalendar } from '@/components/ui/range-calendar';
 import { computed, ref, type Ref } from 'vue';
 import { CalendarDate, DateFormatter, getLocalTimeZone } from '@internationalized/date';
 import { cn } from '@/lib/cn';
+import { fetchCitySuggestions } from '@/lib/geoApi';
 import type { DateRange } from 'radix-vue';
 import type { TripInputData } from '@/@types/create';
 
@@ -53,6 +62,7 @@ const props = defineProps<{
 
 const showCalendar = ref(false);
 const location = ref('');
+const suggestions = ref([]);
 const dateRange = ref<DateRange>({
     start: new CalendarDate(2024, 1, 20),
     end: new CalendarDate(2024, 1, 20).add({ days: 20 }),
@@ -87,4 +97,12 @@ const handleContinue = () => {
         });
     }
 };
+const handleInput = async () => {
+    const response = await fetchCitySuggestions(location.value);
+    suggestions.value = response;
+};
+const selectLocation = (suggestion: { name: string; }) => {
+    location.value = suggestion.name;
+    suggestions.value = [];
+}
 </script>
